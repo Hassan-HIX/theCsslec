@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="شرح CSS من الصفر إلى الاحتراف - تسلسل تعليمي">
+    <title>CSS | من الأساسي إلى المتقدم</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --primary: #00d4ff;
+            --primary-glow: #00d4ffaa;
+            --secondary: #7c3aed;
+            --accent: #ff2d75;
+            --dark: #0a0a0f;
+            --darker: #050508;
+            --card-bg: rgba(15, 25, 45, 0.7);
+            --glass-border: rgba(0, 212, 255, 0.2);
+            --text: #e0e0ff;
+            --text-dim: #8892b0;
+            --success: #00ff88;
+            --warning: #ffaa00;
+            
+            --radius-md: 16px;
+            --radius-lg: 24px;
+            --transition: 0.3s ease;
+        }
+        html {
+            scroll-behavior: smooth;
+        }
+        body {
+            
+            font-family: 'Cairo', sans-serif;
+            background: var(--darker);
+            color: var(--text);
+            line-height: 1.6;
+            counter-reset: concept-counter;
+        }
+        
+        /* خلفية متحركة */
+        .animated-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            background: radial-gradient(ellipse at 20% 30%, #0a0a2a, #050510);
+        }
+        
+        .animated-bg::before {
+            content: '';
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            top: -50%;
+            left: -50%;
+            background: radial-gradient(circle, rgba(0,212,255,0.08) 0%, rgba(124,58,237,0.03) 50%, transparent 70%);
+            animation: rotateBg 30s linear infinite;
+        }
+        
+        @keyframes rotateBg {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* جسيمات */
+        .particles { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; overflow: hidden; }
+        .particle { position: absolute; background: rgba(0,212,255,0.2); border-radius: 50%; animation: float 15s infinite; }
+        @keyframes float { 0%,100% { transform: translateY(0); opacity: 0; } 10% { opacity: 0.4; } 90% { opacity: 0.4; } 100% { transform: translateY(-100vh); opacity: 0; } }
+        
+        /* شاشة تحميل */
+        .loading-screen {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--darker);
+            display: flex; justify-content: center; align-items: center; z-index: 9999;
+            transition: opacity 0.8s ease, visibility 0.8s ease;
+        }
+        .loading-screen.hide { opacity: 0; visibility: hidden; }
+        .loader { text-align: center; }
+        .loader-spinner { width: 50px; height: 50px; margin: 20px auto; border: 3px solid rgba(0,212,255,0.2); border-top: 3px solid var(--primary); border-radius: 50%; animation: spin 1s linear infinite; }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+        
+        /* سكرول بار */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--darker); }
+        ::-webkit-scrollbar-thumb { background: linear-gradient(135deg, var(--primary), var(--secondary)); border-radius: 10px; }
+        
+        /*导航栏 */
+        .nav {
+            position: fixed; top: 20px; left: 50%; transform: translateX(-50%); width: 90%; max-width: 1200px;
+            background: rgba(10,10,15,0.7); backdrop-filter: blur(20px); border: 1px solid var(--glass-border);
+            border-radius: 60px; padding: 12px 30px; z-index: 1000; transition: var(--transition);
+        }
+        .nav.scrolled { top: 0; border-radius: 0 0 30px 30px; background: rgba(5,5,8,0.95); }
+        .nav ul { display: flex; justify-content: center; list-style: none; gap: 25px; flex-wrap: wrap; }
+        .nav a { color: var(--text); text-decoration: none; font-weight: 600; transition: var(--transition); position: relative; padding: 8px 0; }
+        .nav a::before { content: ''; position: absolute; bottom: 0; left: 0; width: 0; height: 2px; background: linear-gradient(90deg, var(--primary), var(--secondary)); transition: var(--transition); }
+        .nav a:hover::before { width: 100%; }
+        .nav a:hover { color: var(--primary); text-shadow: 0 0 10px var(--primary-glow); }
+        
+        /* Hero */
+        .hero { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 100px 20px; }
+        .glow-text { font-size: 3.5rem; font-weight: 800; background: linear-gradient(135deg, var(--primary), var(--secondary), var(--accent)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+        .hero-subtitle { font-size: 1.2rem; color: var(--text-dim); margin-top: 20px; max-width: 700px; }
+        .hero-badge { margin-top: 30px; display: flex; gap: 15px; flex-wrap: wrap; justify-content: center; }
+        .badge { background: rgba(0,212,255,0.1); border: 1px solid var(--primary); border-radius: 50px; padding: 8px 20px; font-size: 0.9rem; backdrop-filter: blur(10px); transition: var(--transition); }
+        .badge:hover { background: var(--primary); color: var(--darker); }
+        
+        /* الأقسام */
+        .section {
+            margin: 40px auto; padding: 40px 30px; max-width: 1300px;
+            background: var(--card-bg); backdrop-filter: blur(10px); border: 1px solid var(--glass-border);
+            border-radius: var(--radius-lg); transition: 0.5s ease; opacity: 0; transform: translateY(50px);
+        }
+        .section.visible { opacity: 1; transform: translateY(0); }
+        .section:hover { border-color: var(--primary); box-shadow: 0 0 30px rgba(0,212,255,0.1); }
+        
+        .section h2 {
+            font-size: 2rem; margin-bottom: 25px; background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text; background-clip: text; color: transparent; display: inline-block;
+            border-right: 3px solid var(--primary); padding-right: 20px;
+        }
+        .section h2::before { counter-increment: concept-counter; content: counter(concept-counter) " | "; font-size: 1.2rem; color: var(--primary); }
+        .section h3 { color: var(--primary); margin: 25px 0 15px; font-size: 1.4rem; }
+        
+        /* كود */
+        .code-block {
+            background: rgba(0,0,0,0.6); backdrop-filter: blur(5px); border: 1px solid var(--glass-border);
+            border-radius: var(--radius-md); padding: 20px; overflow-x: auto; font-family: 'Fira Code', monospace;
+            direction: ltr; text-align: left; font-size: 14px; margin: 20px 0;
+        }
+        .code-block .tag { color: #7c3aed; }
+        .code-block .property { color: #00d4ff; }
+        .code-block .value { color: #ff2d75; }
+        .code-block .comment { color: #6a9955; }
+        
+        /* بطاقات */
+        .cards-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 25px; margin: 30px 0; }
+        .card {
+            background: rgba(20,30,50,0.6); backdrop-filter: blur(10px); border: 1px solid var(--glass-border);
+            border-radius: var(--radius-lg); padding: 25px; transition: var(--transition);
+        }
+        .card:hover { transform: translateY(-8px); border-color: var(--primary); }
+        .card-icon { font-size: 2rem; margin-bottom: 15px; }
+        .card-title { font-size: 1.2rem; font-weight: 700; margin-bottom: 10px; color: var(--primary); }
+        
+        /* Box Model Visual */
+        .box-visual { background: rgba(0,212,255,0.05); border-radius: var(--radius-lg); padding: 30px; margin: 20px 0; }
+        .margin-area { border: 2px solid #ffaa00; background: rgba(255,170,0,0.05); margin: 15px; padding: 15px; border-radius: 12px; }
+        .border-area { border: 2px solid #00d4ff; background: rgba(0,212,255,0.05); padding: 15px; border-radius: 10px; }
+        .padding-area { border: 2px solid #7c3aed; background: rgba(124,58,237,0.05); padding: 15px; border-radius: 8px; }
+        .content-area { border: 2px solid #00ff88; background: rgba(0,255,136,0.05); padding: 20px; text-align: center; border-radius: 6px; }
+        
+        /* Flexbox Demo */
+        .flex-demo { background: rgba(0,0,0,0.3); border-radius: var(--radius-lg); padding: 20px; }
+        .flex-container { display: flex; background: rgba(0,212,255,0.1); padding: 20px; border-radius: var(--radius-md); gap: 15px; min-height: 180px; transition: var(--transition); }
+        .flex-item { background: linear-gradient(135deg, var(--primary), var(--secondary)); padding: 15px; text-align: center; border-radius: var(--radius-md); color: white; font-weight: bold; flex: 1; }
+        .flex-controls { display: flex; gap: 10px; flex-wrap: wrap; margin: 20px 0; }
+        .btn { background: rgba(0,212,255,0.1); border: 1px solid var(--primary); color: var(--primary); padding: 8px 18px; border-radius: 40px; cursor: pointer; transition: var(--transition); font-family: inherit; }
+        .btn:hover { background: var(--primary); color: var(--darker); }
+        
+        /* Grid Demo */
+        .grid-demo { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; background: rgba(0,212,255,0.05); padding: 20px; border-radius: var(--radius-md); margin: 20px 0; }
+        .grid-demo div { background: linear-gradient(135deg, var(--secondary), var(--accent)); padding: 30px; text-align: center; border-radius: var(--radius-md); transition: var(--transition); }
+        .grid-demo div:hover { transform: scale(1.03); }
+        
+        /* Position Demo */
+        .position-container { position: relative; background: rgba(0,0,0,0.3); border-radius: var(--radius-lg); padding: 30px; min-height: 350px; margin: 20px 0; }
+        .relative-box { position: relative; background: rgba(0,212,255,0.1); padding: 30px; border-radius: var(--radius-md); }
+        .absolute-badge { position: absolute; bottom: 15px; left: 15px; background: var(--accent); padding: 6px 12px; border-radius: 20px; font-size: 12px; }
+        .sticky-demo { position: sticky; top: 100px; background: linear-gradient(135deg, var(--primary), var(--secondary)); padding: 10px; text-align: center; border-radius: var(--radius-md); margin: 20px 0; z-index: 5; }
+        
+        /* Animation Box */
+        .animated-box { width: 100px; height: 100px; background: linear-gradient(135deg, var(--primary), var(--secondary)); border-radius: var(--radius-md); margin: 30px auto; transition: transform 0.3s, background 0.3s; animation: bounce 2s infinite; }
+        @keyframes bounce { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-25px); } }
+        .animated-box:hover { transform: scale(1.15) rotate(5deg); background: linear-gradient(135deg, var(--accent), var(--warning)); }
+        
+        /* Footer */
+        .footer { background: rgba(0,0,0,0.8); backdrop-filter: blur(20px); text-align: center; padding: 40px; margin-top: 50px; border-top: 1px solid var(--glass-border); }
+        .footer a { color: var(--primary); text-decoration: none; margin: 0 10px; }
+        
+        @media (max-width: 768px) {
+            .glow-text { font-size: 2rem; }
+            .section { padding: 25px 20px; margin: 25px 15px; }
+            .grid-demo { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 480px) { .grid-demo { grid-template-columns: 1fr; } }
+        
+        .cursor-glow { width: 350px; height: 350px; background: radial-gradient(circle, rgba(0,212,255,0.1) 0%, transparent 70%); position: fixed; pointer-events: none; z-index: 9998; border-radius: 50%; transform: translate(-50%, -50%); transition: 0.05s linear; }
+    </style>
+</head>
+<body>
+
+<div class="animated-bg"></div>
+<div class="particles" id="particles"></div>
+<div class="cursor-glow" id="cursorGlow"></div>
+
+<div class="loading-screen" id="loadingScreen">
+    <div class="loader">
+        <div class="loader-spinner"></div>
+        <h2 style="color: var(--primary);">CSS</h2>
+        <p style="color: var(--text-dim);">من الأساسي إلى المتقدم...</p>
+    </div>
+</div>
+
+<nav class="nav" id="nav">
+    <ul>
+        <li><a href="#intro">📖 البداية</a></li>
+        <li><a href="#selectors">🎯 المحددات</a></li>
+        <li><a href="#boxmodel">📦 Box Model</a></li>
+        <li><a href="#position">📍 Position</a></li>
+        <li><a href="#flexbox">💪 Flexbox</a></li>
+        <li><a href="#grid">🔲 Grid</a></li>
+        <li><a href="#advanced">✨ متقدم</a></li>
+    </ul>
+</nav>
+
+<section class="hero">
+    <h1 class="glow-text">CSS</h1>
+    <h1 style="font-size: 2rem; margin-top: 0;">من <span style="color: var(--accent);">الأساسي</span> إلى <span style="color: var(--primary);">المتقدم</span></h1>
+    <p class="hero-subtitle">رحلة متكاملة لتعلم CSS - شرح مفاهيم + أمثلة تفاعلية</p>
+    <div class="hero-badge">
+        <span class="badge">🎨 الألوان</span>
+        <span class="badge">📐 Box Model</span>
+        <span class="badge">💪 Flexbox</span>
+        <span class="badge">🔲 Grid</span>
+        <span class="badge">✨ Animations</span>
+    </div>
+</section>
+
+<div style="max-width: 1300px; margin: 0 auto; padding: 0 20px;">
+
+    <!-- ========== القسم 1: ما هي CSS؟ ========== -->
+    <div class="section" id="intro">
+        <h2>ما هي CSS؟</h2>
+        
+        <div class="card">
+            <div class="card-icon"><i class="fas fa-question-circle"></i></div>
+            <div class="card-title">تعريف CSS</div>
+            <p><strong>CSS</strong> = Cascading Style Sheets (أوراق الأنماط المتتالية)</p>
+            <p>هي لغة تُستخدم لتنسيق صفحات الويب: الألوان، الخطوط، التباعد، التخطيط، وغيرها.</p>
+        </div>
+        
+        <h3>🔹 لماذا نحتاج CSS؟</h3>
+        <div class="cards-grid">
+            <div class="card"><div class="card-icon"><i class="fas fa-palette"></i></div><div class="card-title">الجمال</div><p>تضفي الألوان والتصاميم الجذابة</p></div>
+            <div class="card"><div class="card-icon"><i class="fas fa-mobile-alt"></i></div><div class="card-title">التجاوب</div><p>تتكيف مع جميع أحجام الشاشات</p></div>
+            <div class="card"><div class="card-icon"><i class="fas fa-code-branch"></i></div><div class="card-title">الصيانة</div><p>تفصل التصميم عن المحتوى (HTML)</p></div>
+        </div>
+        
+        <h3>🔹 الصيغة الأساسية لـ CSS</h3>
+        <div class="code-block">
+            <span class="comment">/* محدد { خاصية: قيمة; } */</span><br>
+            <span class="tag">h1</span> {<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;<span class="property">color</span>: <span class="value">#00d4ff</span>;<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;<span class="property">font-size</span>: <span class="value">32px</span>;<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;<span class="property">text-align</span>: <span class="value">center</span>;<br>
+            }
+        </div>
+        
+        <h3>🔹 طرق إضافة CSS إلى HTML</h3>
+        <div class="cards-grid">
+            <div class="card"><div class="card-icon"><i class="fas fa-file-code"></i></div><div class="card-title">خارجي (External)</div><p>&lt;link rel="stylesheet" href="style.css"&gt;</p><small>الأفضل للمشاريع الكبيرة</small></div>
+            <div class="card"><div class="card-icon"><i class="fas fa-code"></i></div><div class="card-title">داخلي (Internal)</div><p>&lt;style&gt; ... &lt;/style&gt;</p><small>داخل وسم &lt;head&gt;</small></div>
+            <div class="card"><div class="card-icon"><i class="fas fa-align-left"></i></div><div class="card-title">مضمّن (Inline)</div><p>&lt;h1 style="color:red;"&gt;</p><small>للعناصر الفردية فقط</small></div>
+        </div>
+    </div>
+
+    <!-- ========== القسم 2: المحددات ========== -->
+    <div class="section" id="selectors">
+        <h2>المحددات (Selectors)</h2>
+        <p>المحددات تحدد أي العناصر ستُطبّق عليها قواعد التنسيق.</p>
+        
+        <div class="code-block">
+            <span class="comment">/* 1. محدد العنصر - يستهدف كل العناصر من نفس النوع */</span><br>
+            <span class="tag">p</span> { <span class="property">color</span>: <span class="value">blue</span>; }<br><br>
+            
+            <span class="comment">/* 2. محدد الكلاس - يستهدف أي عنصر يحمل هذا الكلاس (الأكثر استخداماً) */</span><br>
+            <span class="tag">.highlight</span> { <span class="property">background</span>: <span class="value">yellow</span>; }<br><br>
+            
+            <span class="comment">/* 3. محدد المعرف - يستهدف عنصراً واحداً فريداً */</span><br>
+            <span class="tag">#header</span> { <span class="property">font-size</span>: <span class="value">24px</span>; }<br><br>
+            
+            <span class="comment">/* 4. محدد السمة - يستهدف العناصر حسب السمات */</span><br>
+            <span class="tag">input[type="text"]</span> { <span class="property">border</span>: <span class="value">1px solid gray</span>; }<br><br>
+            
+            <span class="comment">/* 5. محددات متعددة */</span><br>
+            <span class="tag">div p</span> { } <span class="comment">/* كل p داخل div */</span><br>
+            <span class="tag">div > p</span> { } <span class="comment">/* الابن المباشر فقط */</span><br>
+            <span class="tag">h1, h2, h3</span> { } <span class="comment">/* عدة عناصر معاً */</span>
+        </div>
+        
+        <div class="cards-grid">
+            <div class="card"><div class="card-icon"><i class="fas fa-tag"></i></div><div class="card-title">محدد العنصر</div><p>يستهدف كل العناصر من نوع معين (مثل: p, div, h1)</p></div>
+            <div class="card"><div class="card-icon"><i class="fas fa-circle"></i></div><div class="card-title">محدد الكلاس (class)</div><p>يبدأ بنقطة (.) - يمكن استخدامه عدة مرات</p></div>
+            <div class="card"><div class="card-icon"><i class="fas fa-hashtag"></i></div><div class="card-title">محدد المعرف (id)</div><p>يبدأ بعلامة (#) - فريد في الصفحة</p></div>
+        </div>
+    </div>
+
+    <!-- ========== القسم 3: الألوان والخلفيات ========== -->
+    <div class="section">
+        <h2>الألوان والخلفيات</h2>
+        
+        <h3>🔹 طرق كتابة الألوان في CSS</h3>
+        <div class="code-block">
+            <span class="tag">.color-example</span> {<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;<span class="property">color</span>: <span class="value">red</span>;                <span class="comment">/* 1. اسم اللون */</span><br>
+            &nbsp;&nbsp;&nbsp;&nbsp;<span class="property">color</span>: <span class="value">#ff0000</span>;              <span class="comment">/* 2. Hex (ست عشري) */</span><br>
+            &nbsp;&nbsp;&nbsp;&nbsp;<span class="property">color</span>: <span class="value">rgb(255,0,0)</span>;        <span class="comment">/* 3. RGB */</span><br>
+            &nbsp;&nbsp;&nbsp;&nbsp;<span class="property">color</span>: <span class="value">rgba(255,0,0,0.5)</span>;    <span class="comment">/* 4. RGB + شفافية */</span><br>
+            &nbsp;&nbsp;&nbsp;&nbsp;<span class="property">color</span>: <span class="value">hsl(0,100%,50%)</span>;      <span class="comment">/* 5. HSL (تدرج، تشبع، إضاءة) */</span><br>
+            }
+        </div>
+        
+        <div class="cards-grid">
+            <div class="card" style="background: rgba(255,0,0,0.2);"><div class="card-title">🔴 أحمر</div><small>rgb(255,0,0) | #ff0000</small></div>
+            <div class="card" style="background: rgba(0,255,0,0.2);"><div class="card-title">🟢 أخضر</div><small>rgb(0,255,0) | #00ff00</small></div>
+            <div class="card" style="background: rgba(0,0,255,0.2);"><div class="card-title">🔵 أزرق</div><small>rgb(0,0,255) | #0000ff</small></div>
+            <div class="card" style="background: rgba(255,255,0,0.2);"><div class="card-title">🟡 أصفر</div><small>rgb(255,255,0) | #ffff00</small></div>
+        </div>
+        
+        <h3>🔹 الخلفيات (Background)</h3>
+        <div class="code-block">
+            <span class="tag">.background-example</span> {<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;<span class="property">background-color</span>: <span class="value">#0a0a0f</span>;<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;<span class="property">background-image</span>: <span class="value">url('image.jpg')</span>;<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;<span class="property">background-size</span>: <span class="value">cover</span>;<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;<span class="property">background-position</span>: <span class="value">center</span>;<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;<span class="property">background-repeat</span>: <span class="value">no-repeat</span>;<br>
+            }
+        </div>
+    </div>
+
+    <!-- ========== القسم 4: Box Model ========== -->
+    <div class="section" id="boxmodel">
+        <h2>نموذج الصندوق (Box Model)</h2>
+        <p>كل عنصر في CSS يُعتبر <strong>صندوقاً</strong> يتكون من 4 طبقات:</p>
+        
+        <div class="box-visual">
+            <div class="margin-area">
+                <strong>📐 Margin (الهامش الخارجي)</strong> - المسافة خارج العنصر
+                <div class="border-area">
+                    <strong>🖌️ Border (الحدود)</strong> - الإطار حول العنصر
+                    <div class="padding-area">
+                        <strong>📦 Padding (الحشوة الداخلية)</strong> - المسافة داخل العنصر حول المحتوى
+                        <div class="content-area">
+                            <strong>📄 Content (المحتوى)</strong><br>
+                            <small>النص أو الصورة أو العناصر الداخلية</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="code-block">
+            <span class="tag">.box</span> {<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;<span class="property">width</span>: <span class="value">250px</span>;<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;<span class="property">height</span>: <span class="value">150px</span>;<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;<span class="property">padding</span>: <span class="value">20px</span>;      <span class="comment">/* الحشوة الداخلية */</span><br>
+            &nbsp;&nbsp;&nbsp;&nbsp;<span class="property">border</span>: <span class="value">3px solid #00d4ff</span>; <span class="comment">/* الحدود */</span><br>
+            &nbsp;&nbsp;&nbsp;&nbsp;<span class="property">margin</span>: <span class="value">25px</span>;       <span class="comment">/* الهامش الخارجي */</span><br>
+            &nbsp;&nbsp;&nbsp;&nbsp;<span class="property">box-sizing</span>: <span class="value">border-box</span>; <span class="comment">/* يجعل العرض يشمل padding + border */</span><br>
+            }
+        </div>
+        
+        <div class="card">
+            <div class="card-icon"><i class="fas fa-star-of-life"></i></div>
+            <div class="card-title">💡 القاعدة الذهبية</div>
+            <p><code>box-sizing: border-box;</code> تجعل حساب الأبعاد أسهل بكثير، حيث يصبح العرض المحدد هو العرض النهائي شامل الحشوة والحدود.</p>
+        </div>
+    </div>
+
+    <!-- ========== القسم 5: Position ========== -->
+    <div class="section" id="position">
+        <h2>خاصية Position (الموضع)</h2>
+        <p>تتحكم في كيفية تحديد موضع العنصر في الصفحة.</p>
+        
+        <div class="sticky-demo">
+            📌 <strong>Sticky Example</strong> - هذا العنصر يلتصق عند التمرير (جرب التمرير للأسفل)
+        </div>
+        
+        <div class="position-container">
+            <div class="relative-box">
+                <strong>📦 position: relative</strong> - العنصر نسبة إلى موضعه الأصلي
+                <div class="absolute-badge">
+                    🎯 <strong>position: absolute</strong> - نسبة إلى أقرب عنصر أب له position غير static
+                </div>
+            </div>
+        </div>
+        
+        <div class="code-block">
+            <span class="comment">/* أنواع position */</span><br>
+            <span class="tag">.static</span> { <span class="property">position</span>: <span class="value">static</span>; }     <span class="comment">/* الوضع الطبيعي الافتراضي */</span><br>
+            <span class="tag">.relative</span> { <span class="property">position</span>: <span class="value">relative</span>; <span class="property">top</span>: <span class="value">10px</span>; } <span class="comment">/* نسبة إلى موضعه الأصلي */</span><br>
+            <span class="tag">.absolute</span> { <span class="property">position</span>: <span class="value">absolute</span>; <span class="property">bottom</span>: <span class="value">0</span>; } <span class="comment">/* نسبة إلى أقرب عنصر أب relative */</span><br>
+            <span class="tag">.fixed</span> { <span class="property">position</span>: <span class="value">fixed</span>; <span class="property">top</span>: <span class="value">0</span>; }   <span class="comment">/* ثابت بالنسبة للشاشة */</span><br>
+            <span class="tag">.sticky</span> { <span class="property">position</span>: <span class="value">sticky</span>; <span class="property">top</span>: <span class="value">0</span>; }   <span class="comment">/* يلتصق عند التمرير */</span>
+        </div>
+    </div>
+
+    <!-- ========== القسم 6: Flexbox ========== -->
+    <div class="section" id="flexbox">
+        <h2>Flexbox - تخطيط مرن أحادي البعد</h2>
+        <p>Flexbox يُستخدم لتوزيع العناصر في <strong>صف واحد أو عمود واحد</strong> بسهولة.</p>
+        
+        <div class="flex-demo">
+            <div class="flex-controls">
+                <button class="btn" onclick="setJustify('flex-start')">↔️ Start</button>
+                <button class="btn" onclick="setJustify('center')">🎯 Center</button>
+                <button class="btn" onclick="setJustify('flex-end')">← End</button>
+                <button class="btn" onclick="setJustify('space-between')">📏 Space-Between</button>
+                <button class="btn" onclick="setJustify('space-around')">🔄 Space-Around</button>
+                <button class="btn" onclick="setDirection('row')">➡️ Row (أفقي)</button>
+                <button class="btn" onclick="setDirection('column')">⬇️ Column (عمودي)</button>
+            </div>
+            <div class="flex-container" id="flexDemo">
+                <div class="flex-item">العنصر 1</div>
+                <div class="flex-item">العنصر 2</div>
+                <div class="flex-item">العنصر 3</div>
+            </div>
+        </div>
+        
+        <div class="code-block">
+            <span class="tag">.flex-container</span> {<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;<span class="property">display</span>: <span class="value">flex</span>;                    <span class="comment">/* تفعيل Flexbox */</span><br>
+            &nbsp;&nbsp;&nbsp;&nbsp;<span class="property">flex-direction</span>: <span class="value">row</span>;             <span class="comment">/* row (أفقي) أو column (عمودي) */</span><br>
+            &nbsp;&nbsp;&nbsp;&nbsp;<span class="property">justify-content</span>: <span class="value">center</span>;        <span class="comment">/* توزيع أفقي */</span><br>
+            &nbsp;&nbsp;&nbsp;&nbsp;<span class="property">align-items</span>: <span class="value">center</span>;            <span class="comment">/* محاذاة عمودية */</span><br>
+            &nbsp;&nbsp;&nbsp;&nbsp;<span class="property">gap</span>: <span class="value">20px</span>;                       <span class="comment">/* مسافة بين العناصر */</span><br>
+            &nbsp;&nbsp;&nbsp;&nbsp;<span class="property">flex-wrap</span>: <span class="value">wrap</span>;                <span class="comment">/* الالتفاف عند ضيق المساحة */</span><br>
+            }
+        </div>
+    </div>
+
+    <!-- ========== القسم 7: Grid ========== -->
+    <div class="section" id="grid">
+        <h2>CSS Grid - تخطيط ثنائي الأبعاد</h2>
+        <p>Grid يُستخدم للتخطيط في <strong>صفوف وأعمدة</strong> معاً، مثالي لتصميم الصفحات الكاملة.</p>
+        
+        <div class="grid-demo">
+            <div>1</div><div>2</div><div>3</div><div>4</div><div>5</div><div>6</div>
+        </div>
+        
+        <div class="code-block">
+            <span class="tag">.grid-container</span> {<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;<span class="property">display</span>: <span class="value">grid</span>;<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;<span class="property">grid-template-columns</span>: <span class="value">repeat(3, 1fr)</span>;  <span class="comment">/* 3 أعمدة متساوية */</span><br>
+            &nbsp;&nbsp;&nbsp;&nbsp;<span class="property">gap</span>: <span class="value">20px</span>;<br>
+            }
+        </div>
+        
+        <div class="card">
+            <div class="card-icon"><i class="fas fa-chalkboard"></i></div>
+            <div class="card-title">📐 الفرق بين Flexbox و Grid</div>
+            <p><strong>Flexbox</strong> = صف واحد أو عمود واحد (أحادي البعد)</p>
+            <p><strong>Grid</strong> = صفوف وأعمدة معاً (ثنائي الأبعاد)</p>
+        </div>
+    </div>
+
+    <!-- ========== القسم 8: مفاهيم متقدمة ========== -->
+    <div class="section" id="advanced">
+        <h2>مفاهيم متقدمة (للمستوى القادم)</h2>
+        
+        <h3>🎨 CSS Variables (المتغيرات)</h3>
+        <div class="code-block">
+            <span class="tag">:root</span> { <span class="comment">/* تعريف المتغيرات */</span><br>
+            &nbsp;&nbsp;&nbsp;&nbsp;<span class="property">--primary-color</span>: <span class="value">#00d4ff</span>;<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;<span class="property">--spacing</span>: <span class="value">1rem</span>;<br>
+            }<br>
+            <span class="tag">button</span> { <span class="property">background</span>: <span class="value">var(--primary-color)</span>; } <span class="comment">/* استخدام المتغير */</span>
+        </div>
+        
+        <h3>✨ Transitions & Animations</h3>
+        <div class="animated-box"></div>
+        <div class="code-block">
+            <span class="tag">.box</span> { <span class="property">transition</span>: <span class="value">all 0.3s ease</span>; }<br>
+            <span class="tag">.box:hover</span> { <span class="property">transform</span>: <span class="value">scale(1.1)</span>; }<br>
+            <span class="tag">@keyframes bounce</span> { 50% { <span class="property">transform</span>: <span class="value">translateY(-20px)</span>; } }
+        </div>
+        
+        <h3>📱 Media Queries (تصميم متجاوب)</h3>
+        <div class="code-block">
+            <span class="tag">@media (max-width: 768px)</span> { <span class="comment">/* للشاشات الصغيرة */</span><br>
+            &nbsp;&nbsp;&nbsp;&nbsp;<span class="tag">.container</span> { <span class="property">flex-direction</span>: <span class="value">column</span>; }<br>
+            }
+        </div>
+        
+        <div class="cards-grid">
+            <div class="card"><div class="card-icon"><i class="fas fa-filter"></i></div><div class="card-title">Filters</div><p>blur(), grayscale(), brightness() وغيرها</p></div>
+            <div class="card"><div class="card-icon"><i class="fas fa-cut"></i></div><div class="card-title">Clip-Path</div><p>تشكيل العناصر (دوائر، مضلعات، نجوم)</p></div>
+            <div class="card"><div class="card-icon"><i class="fas fa-calculator"></i></div><div class="card-title">calc() & clamp()</div><p>عمليات حسابية في CSS</p></div>
+            <div class="card"><div class="card-icon"><i class="fas fa-columns"></i></div><div class="card-title">CSS Columns</div><p>تقسيم النص إلى أعمدة مثل الجرائد</p></div>
+        </div>
+    </div>
+</div>
+
+<footer class="footer">
+    <p><i class="fas fa-graduation-cap"></i> <strong>CSS - من الأساسي إلى المتقدم</strong></p>
+    <p>📚 المفاهيم التي تعلمناها: المحددات | الألوان | Box Model | Position | Flexbox | Grid</p>
+    <p style="margin-top: 15px;">
+        <a href="https://developer.mozilla.org/ar/docs/Web/CSS" target="_blank">MDN Web Docs</a> |
+        <a href="https://flexboxfroggy.com/" target="_blank">Flexbox Froggy</a> |
+        <a href="https://cssgridgarden.com/" target="_blank">CSS Grid Garden</a>
+    </p>
+    <p style="margin-top: 15px; color: var(--text-dim);">✨ تعلم CSS خطوة بخطوة - أمثلة عملية وتفاعلية ✨</p>
+</footer>
+
+<script>
+    window.addEventListener('load', () => {
+        setTimeout(() => document.getElementById('loadingScreen').classList.add('hide'), 1200);
+    });
+    
+    window.addEventListener('scroll', () => {
+        const nav = document.getElementById('nav');
+        if (window.scrollY > 50) nav.classList.add('scrolled');
+        else nav.classList.remove('scrolled');
+    });
+    
+    const sections = document.querySelectorAll('.section');
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+    }, { threshold: 0.1 });
+    sections.forEach(s => observer.observe(s));
+    
+    function setJustify(v) { document.getElementById('flexDemo').style.justifyContent = v; }
+    function setDirection(v) { document.getElementById('flexDemo').style.flexDirection = v; }
+    
+    const cursorGlow = document.getElementById('cursorGlow');
+    document.addEventListener('mousemove', (e) => { cursorGlow.style.left = e.clientX + 'px'; cursorGlow.style.top = e.clientY + 'px'; });
+    
+    for (let i = 0; i < 40; i++) {
+        let p = document.createElement('div');
+        p.classList.add('particle');
+        p.style.width = Math.random() * 4 + 2 + 'px';
+        p.style.height = p.style.width;
+        p.style.left = Math.random() * 100 + '%';
+        p.style.animationDelay = Math.random() * 15 + 's';
+        p.style.animationDuration = Math.random() * 10 + 10 + 's';
+        document.getElementById('particles').appendChild(p);
+    }
+</script>
+</body>
+</html>
